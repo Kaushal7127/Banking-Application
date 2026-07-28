@@ -3,40 +3,61 @@ package main
 import (
 	"encoding/csv"
 	"fmt"
-	"math/rand"
 	"os"
 )
 
 type Account struct {
+	AccountNumber string
+	CustomerNumber string
+	AccountType   string
+	Balance        float64
+}
+
+/*type Account struct {
 	AccountNumber int
 	Name          string
 	Age           int
 	Email         string
 	PhoneNumber   string
 	Balance       float64
-}
+}*/
 
-func createAccount() Account {
+func createNewCustomerAccount() Account {
 
-	var details Account
+	// Create Customer
+	customer := createCustomer()
 
-	details.AccountNumber = rand.Intn(900000) + 100000
+	saveCustomer(customer)
 
-	fmt.Print("Enter Name: ")
-	fmt.Scanln(&details.Name)
+	fmt.Println()
+	fmt.Println("Customer Created Successfully!")
+	fmt.Println("Customer Number :", customer.CustomerNumber)
 
-	fmt.Print("Enter Age: ")
-	fmt.Scanln(&details.Age)
+	// Create Account
+	var account Account
 
-	fmt.Print("Enter Email: ")
-	fmt.Scanln(&details.Email)
+	account.CustomerNumber = customer.CustomerNumber
 
-	fmt.Print("Enter Phone Number: ")
-	fmt.Scanln(&details.PhoneNumber)
+	account.AccountNumber = generateAccountNumber()
 
-	details.Balance = 0
+	fmt.Println()
+	fmt.Println("Select Account Type")
+	fmt.Println("1. Savings")
+	fmt.Println("2. Current")
 
-	return details
+	var choice int
+	fmt.Print("Enter Choice: ")
+	fmt.Scanln(&choice)
+
+	if choice == 1 {
+		account.AccountType = "Savings"
+	} else {
+		account.AccountType = "Current"
+	}
+
+	account.Balance = 0
+
+	return account
 }
 
 func saveAccount(details Account) {
@@ -53,12 +74,10 @@ func saveAccount(details Account) {
 	defer writer.Flush()
 
 	data := []string{
-		fmt.Sprint(details.AccountNumber),
-		details.Name,
-		fmt.Sprint(details.Age),
-		details.Email,
-		details.PhoneNumber,
-		fmt.Sprint(details.Balance),
+		details.AccountNumber,
+		details.CustomerNumber,
+		details.AccountType,
+		fmt.Sprintf("%.2f", details.Balance),
 	}
 
 	writer.Write(data)

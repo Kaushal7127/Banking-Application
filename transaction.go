@@ -38,7 +38,7 @@ func updateAccounts(records [][]string) {
 
 func creditMoney() {
 
-	var accountNumber int
+	var accountNumber string
 	var amount float64
 
 	fmt.Print("Enter Account Number: ")
@@ -51,18 +51,17 @@ func creditMoney() {
 
 	for i := 0; i < len(records); i++ {
 
-		number, _ := strconv.Atoi(records[i][0])
+		if records[i][0] == accountNumber {
 
-		if number == accountNumber {
+			balance, _ := strconv.ParseFloat(records[i][3], 64)
 
-			balance, _ := strconv.ParseFloat(records[i][5], 64)
+			balance += amount
 
-			balance = balance + amount
-
-			records[i][5] = fmt.Sprint(balance)
+			records[i][3] = fmt.Sprintf("%.2f", balance)
 
 			updateAccounts(records)
 
+			fmt.Println()
 			fmt.Println("Money Credited Successfully")
 			fmt.Println("New Balance:", balance)
 
@@ -77,7 +76,7 @@ func creditMoney() {
 
 func debitMoney() {
 
-	var accountNumber int
+	var accountNumber string
 	var amount float64
 
 	fmt.Print("Enter Account Number: ")
@@ -90,23 +89,23 @@ func debitMoney() {
 
 	for i := 0; i < len(records); i++ {
 
-		number, _ := strconv.Atoi(records[i][0])
+		if records[i][0] == accountNumber {
 
-		if number == accountNumber {
-
-			balance, _ := strconv.ParseFloat(records[i][5], 64)
+			balance, _ := strconv.ParseFloat(records[i][3], 64)
 
 			if amount > balance {
+
 				fmt.Println("Insufficient Balance")
 				return
 			}
 
-			balance = balance - amount
+			balance -= amount
 
-			records[i][5] = fmt.Sprint(balance)
+			records[i][3] = fmt.Sprintf("%.2f", balance)
 
 			updateAccounts(records)
 
+			fmt.Println()
 			fmt.Println("Money Debited Successfully")
 			fmt.Println("New Balance:", balance)
 
@@ -121,7 +120,7 @@ func debitMoney() {
 
 func checkBalance() {
 
-	var accountNumber int
+	var accountNumber string
 
 	fmt.Print("Enter Account Number: ")
 	fmt.Scanln(&accountNumber)
@@ -130,12 +129,14 @@ func checkBalance() {
 
 	for i := 0; i < len(records); i++ {
 
-		number, _ := strconv.Atoi(records[i][0])
+		if records[i][0] == accountNumber {
 
-		if number == accountNumber {
-
-			fmt.Println("\nAccount Holder:", records[i][1])
-			fmt.Println("Current Balance:", records[i][5])
+			fmt.Println()
+			fmt.Println("========== ACCOUNT DETAILS ==========")
+			fmt.Println("Account Number  :", records[i][0])
+			fmt.Println("Customer Number :", records[i][1])
+			fmt.Println("Account Type    :", records[i][2])
+			fmt.Println("Current Balance :", records[i][3])
 
 			return
 		}
