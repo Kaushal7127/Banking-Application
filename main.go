@@ -9,6 +9,7 @@ import (
 func main() {
 
 	database.ConnectDatabase()
+	database.CreateTables()
 
 	var choice int
 

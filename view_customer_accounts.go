@@ -1,100 +1,115 @@
 package main
 
 import (
-	"encoding/csv"
+	"database/sql"
 	"fmt"
-	"os"
-	"strconv"
+
+	"banking-system/database"
 )
 
 func viewCustomerAccounts() {
 
-	var customerNumber string
+	var customer Customer
 
 	fmt.Print("Enter Customer Number: ")
-	fmt.Scanln(&customerNumber)
+	fmt.Scanln(&customer.CustomerNumber)
 
 	// -----------------------------
-	// Read Customer Details
+	// Get Customer Details
 	// -----------------------------
 
-	customerFile, err := os.Open("data/customers.csv")
+	err := database.DB.QueryRow(
+		`SELECT
+			customer_number,
+			name,
+			age,
+			email,
+			phone_number
+		FROM customers
+		WHERE customer_number = ?`,
+		customer.CustomerNumber,
+	).Scan(
+		&customer.CustomerNumber,
+		&customer.Name,
+		&customer.Age,
+		&customer.Email,
+		&customer.PhoneNumber,
+	)
+
+	if err == sql.ErrNoRows {
+		fmt.Println("Customer Not Found")
+		return
+	}
+
 	if err != nil {
-		fmt.Println("Error opening customers file.")
-		return
-	}
-	defer customerFile.Close()
-
-	customerReader := csv.NewReader(customerFile)
-	customers, _ := customerReader.ReadAll()
-	fmt.Println("Customers read from CSV:")
-	for _, row := range customers {
-		fmt.Println(row)
-	}
-
-	customerFound := false
-
-	for i := 0; i < len(customers); i++ {
-
-		if customers[i][0] == customerNumber {
-
-			customerFound = true
-
-			fmt.Println("\n==========================")
-			fmt.Println("     CUSTOMER DETAILS")
-			fmt.Println("==========================")
-			fmt.Println("Customer Number :", customers[i][0])
-			fmt.Println("Name            :", customers[i][1])
-			fmt.Println("Age             :", customers[i][2])
-			fmt.Println("Email           :", customers[i][3])
-			fmt.Println("Phone Number    :", customers[i][4])
-
-			break
-		}
-	}
-
-	if !customerFound {
-		fmt.Println("Customer not found.")
+		fmt.Println("Database Error:", err)
 		return
 	}
 
+	fmt.Println()
+	fmt.Println("========== CUSTOMER DETAILS ==========")
+	fmt.Println("Customer Number :", customer.CustomerNumber)
+	fmt.Println("Name            :", customer.Name)
+	fmt.Println("Age             :", customer.Age)
+	fmt.Println("Email           :", customer.Email)
+	fmt.Println("Phone Number    :", customer.PhoneNumber)
+
 	// -----------------------------
-	// Read Account Details
+	// Get Account Details
 	// -----------------------------
 
-	accountFile, err := os.Open("data/accounts.csv")
+	rows, err := database.DB.Query(
+		`SELECT
+			account_number,
+			account_type,
+			balance
+		FROM accounts
+		WHERE customer_number = ?`,
+		customer.CustomerNumber,
+	)
+
 	if err != nil {
-		fmt.Println("Error opening accounts file.")
+		fmt.Println("Database Error:", err)
 		return
 	}
-	defer accountFile.Close()
 
-	accountReader := csv.NewReader(accountFile)
-	accounts, _ := accountReader.ReadAll()
+	defer rows.Close()
+
+	fmt.Println()
+	fmt.Println("========== ACCOUNT DETAILS ==========")
 
 	accountFound := false
 	accountCount := 1
 
-	fmt.Println("\n==========================")
-	fmt.Println("      ACCOUNT DETAILS")
-	fmt.Println("==========================")
+	for rows.Next() {
 
-	for i := 0; i < len(accounts); i++ {
+		accountFound = true
 
-		if accounts[i][1] == customerNumber {
+		var account Account
 
-			accountFound = true
+		err := rows.Scan(
+			&account.AccountNumber,
+			&account.AccountType,
+			&account.Balance,
+		)
 
-			balance, _ := strconv.ParseFloat(accounts[i][3], 64)
-
-			fmt.Printf("\nAccount %d\n", accountCount)
-			fmt.Println("--------------------------------")
-			fmt.Println("Account Number :", accounts[i][0])
-			fmt.Println("Account Type   :", accounts[i][2])
-			fmt.Printf("Balance        : %.2f\n", balance)
-
-			accountCount++
+		if err != nil {
+			fmt.Println("Database Error:", err)
+			return
 		}
+
+		fmt.Printf("\nAccount %d\n", accountCount)
+		fmt.Println("------------------------------")
+		fmt.Println("Account Number :", account.AccountNumber)
+		fmt.Println("Account Type   :", account.AccountType)
+		fmt.Printf("Balance        : %.2f\n", account.Balance)
+
+		accountCount++
+	}
+
+	if err := rows.Err(); err != nil {
+		fmt.Println("Database Error:", err)
+		return
 	}
 
 	if !accountFound {

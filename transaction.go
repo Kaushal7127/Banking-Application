@@ -1,38 +1,10 @@
 package main
 
 import (
-	"encoding/csv"
+	"database/sql"
 	"fmt"
-	"os"
-	"strconv"
+	"banking-system/database"
 )
-
-func readAccounts() [][]string {
-
-	file, _ := os.Open("data/accounts.csv")
-
-	reader := csv.NewReader(file)
-
-	records, _ := reader.ReadAll()
-
-	file.Close()
-
-	return records
-}
-
-func updateAccounts(records [][]string) {
-
-	file, _ := os.Create("data/accounts.csv")
-
-	writer := csv.NewWriter(file)
-
-	writer.WriteAll(records)
-
-	writer.Flush()
-
-	file.Close()
-}
-
 
 // Deposit money 
 
@@ -40,6 +12,7 @@ func creditMoney() {
 
 	var accountNumber string
 	var amount float64
+	var currentBalance float64
 
 	fmt.Print("Enter Account Number: ")
 	fmt.Scanln(&accountNumber)
@@ -47,29 +20,37 @@ func creditMoney() {
 	fmt.Print("Enter Amount: ")
 	fmt.Scanln(&amount)
 
-	records := readAccounts()
+	err := database.DB.QueryRow(
+		"SELECT balance FROM accounts WHERE account_number = ?",
+		accountNumber,
+	).Scan(&currentBalance)
 
-	for i := 0; i < len(records); i++ {
-
-		if records[i][0] == accountNumber {
-
-			balance, _ := strconv.ParseFloat(records[i][3], 64)
-
-			balance += amount
-
-			records[i][3] = fmt.Sprintf("%.2f", balance)
-
-			updateAccounts(records)
-
-			fmt.Println()
-			fmt.Println("Money Credited Successfully")
-			fmt.Println("New Balance:", balance)
-
-			return
-		}
+	if err == sql.ErrNoRows {
+		fmt.Println("Account Not Found")
+		return
 	}
 
-	fmt.Println("Account Not Found")
+	if err != nil {
+		fmt.Println("Database Error:", err)
+		return
+	}
+
+	newBalance := currentBalance + amount
+
+	_, err = database.DB.Exec(
+		"UPDATE accounts SET balance = ? WHERE account_number = ?",
+		newBalance,
+		accountNumber,
+	)
+
+	if err != nil {
+		fmt.Println("Database Error:", err)
+		return
+	}
+
+	fmt.Println()
+	fmt.Println("Money Credited Successfully")
+	fmt.Printf("New Balance: %.2f\n", newBalance)
 }
 
 // Withdraw Money
@@ -78,6 +59,7 @@ func debitMoney() {
 
 	var accountNumber string
 	var amount float64
+	var currentBalance float64
 
 	fmt.Print("Enter Account Number: ")
 	fmt.Scanln(&accountNumber)
@@ -85,62 +67,84 @@ func debitMoney() {
 	fmt.Print("Enter Amount: ")
 	fmt.Scanln(&amount)
 
-	records := readAccounts()
+	err := database.DB.QueryRow(
+		"SELECT balance FROM accounts WHERE account_number = ?",
+		accountNumber,
+	).Scan(&currentBalance)
 
-	for i := 0; i < len(records); i++ {
-
-		if records[i][0] == accountNumber {
-
-			balance, _ := strconv.ParseFloat(records[i][3], 64)
-
-			if amount > balance {
-
-				fmt.Println("Insufficient Balance")
-				return
-			}
-
-			balance -= amount
-
-			records[i][3] = fmt.Sprintf("%.2f", balance)
-
-			updateAccounts(records)
-
-			fmt.Println()
-			fmt.Println("Money Debited Successfully")
-			fmt.Println("New Balance:", balance)
-
-			return
-		}
+	if err == sql.ErrNoRows {
+		fmt.Println("Account Not Found")
+		return
 	}
 
-	fmt.Println("Account Not Found")
+	if err != nil {
+		fmt.Println("Database Error:", err)
+		return
+	}
+
+	if amount > currentBalance {
+
+		fmt.Println("Insufficient Balance")
+		return
+	}
+
+	newBalance := currentBalance - amount
+
+	_, err = database.DB.Exec(
+		"UPDATE accounts SET balance = ? WHERE account_number = ?",
+		newBalance,
+		accountNumber,
+	)
+
+	if err != nil {
+		fmt.Println("Database Error:", err)
+		return
+	}
+
+	fmt.Println()
+	fmt.Println("Money Debited Successfully")
+	fmt.Printf("New Balance: %.2f\n", newBalance)
 }
 
-
+// To Check the Balance
 
 func checkBalance() {
 
-	var accountNumber string
+	var account Account
 
 	fmt.Print("Enter Account Number: ")
-	fmt.Scanln(&accountNumber)
+	fmt.Scanln(&account.AccountNumber)
 
-	records := readAccounts()
+	err := database.DB.QueryRow(
+		`SELECT
+			account_number,
+			customer_number,
+			account_type,
+			balance
+		FROM accounts
+		WHERE account_number = ?`,
+		account.AccountNumber,
+	).Scan(
+		&account.AccountNumber,
+		&account.CustomerNumber,
+		&account.AccountType,
+		&account.Balance,
+	)
 
-	for i := 0; i < len(records); i++ {
-
-		if records[i][0] == accountNumber {
-
-			fmt.Println()
-			fmt.Println("========== ACCOUNT DETAILS ==========")
-			fmt.Println("Account Number  :", records[i][0])
-			fmt.Println("Customer Number :", records[i][1])
-			fmt.Println("Account Type    :", records[i][2])
-			fmt.Println("Current Balance :", records[i][3])
-
-			return
-		}
+	if err == sql.ErrNoRows {
+		fmt.Println("Account Not Found")
+		return
 	}
 
-	fmt.Println("Account Not Found")
+	if err != nil {
+		fmt.Println("Database Error:", err)
+		return
+	}
+
+	fmt.Println()
+	fmt.Println("========== ACCOUNT DETAILS ==========")
+	fmt.Println("Account Number  :", account.AccountNumber)
+	fmt.Println("Customer Number :", account.CustomerNumber)
+	fmt.Println("Account Type    :", account.AccountType)
+	fmt.Printf("Current Balance : %.2f\n", account.Balance)
 }

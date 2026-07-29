@@ -1,9 +1,10 @@
 package main
 
 import (
-	"encoding/csv"
 	"fmt"
-	"os"
+	"strconv"
+
+	"banking-system/database"
 )
 
 func createCustomer() Customer {
@@ -47,26 +48,26 @@ func createCustomer() Customer {
 
 func saveCustomer(customer Customer) {
 
-	file, _ := os.OpenFile(
-		"data/customers.csv",
-		os.O_CREATE|os.O_APPEND|os.O_WRONLY,
-		0644,
-	)
+	query := `
+	INSERT INTO customers
+	(customer_number, name, age, email, phone_number)
+	VALUES (?, ?, ?, ?, ?)`
 
-	defer file.Close()
-
-	writer := csv.NewWriter(file)
-	defer writer.Flush()
-
-	data := []string{
+	_, err := database.DB.Exec(
+		query,
 		customer.CustomerNumber,
 		customer.Name,
-		fmt.Sprint(customer.Age),
+		customer.Age,
 		customer.Email,
 		customer.PhoneNumber,
+	)
+
+	if err != nil {
+		fmt.Println("Error Saving Customer:", err)
+		return
 	}
 
-	writer.Write(data)
+	fmt.Println("Customer Saved Successfully")
 }
 
 // For customer sync
@@ -78,28 +79,41 @@ func viewCustomer() {
 	fmt.Print("Enter Customer Number: ")
 	fmt.Scanln(&customerNumber)
 
-	file, _ := os.Open("data/customers.csv")
-	defer file.Close()
+	query := `
+	SELECT
+	customer_number,
+	name,
+	age,
+	email,
+	phone_number
+	FROM customers
+	WHERE customer_number = ?`
 
-	reader := csv.NewReader(file)
+	var customer Customer
 
-	records, _ := reader.ReadAll()
+	err := database.DB.QueryRow(
+		query,
+		customerNumber,
+	).Scan(
+		&customer.CustomerNumber,
+		&customer.Name,
+		&customer.Age,
+		&customer.Email,
+		&customer.PhoneNumber,
+	)
 
-	for i := 0; i < len(records); i++ {
+	if err != nil {
 
-		if records[i][0] == customerNumber {
+		fmt.Println("Customer Not Found")
+		return
 
-			fmt.Println()
-			fmt.Println("========== CUSTOMER DETAILS ==========")
-			fmt.Println("Customer Number :", records[i][0])
-			fmt.Println("Name            :", records[i][1])
-			fmt.Println("Age             :", records[i][2])
-			fmt.Println("Email           :", records[i][3])
-			fmt.Println("Phone Number    :", records[i][4])
-
-			return
-		}
 	}
 
-	fmt.Println("Customer Not Found")
+	fmt.Println()
+	fmt.Println("            CUSTOMER DETAILS             ")
+	fmt.Println("Customer Number :", customer.CustomerNumber)
+	fmt.Println("Name            :", customer.Name)
+	fmt.Println("Age             :", strconv.Itoa(customer.Age))
+	fmt.Println("Email           :", customer.Email)
+	fmt.Println("Phone Number    :", customer.PhoneNumber)
 }

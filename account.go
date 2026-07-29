@@ -1,9 +1,9 @@
 package main
 
 import (
-	"encoding/csv"
 	"fmt"
-	"os"
+	"banking-system/database"
+	
 )
 
 type Account struct {
@@ -60,25 +60,25 @@ func createNewCustomerAccount() Account {
 	return account
 }
 
-func saveAccount(details Account) {
+func saveAccount(account Account) {
 
-	file, _ := os.OpenFile(
-		"data/accounts.csv",
-		os.O_CREATE|os.O_APPEND|os.O_WRONLY,
-		0644,
+	query := `
+	INSERT INTO accounts
+	(account_number, customer_number, account_type, balance)
+	VALUES (?, ?, ?, ?)`
+
+	_, err := database.DB.Exec(
+		query,
+		account.AccountNumber,
+		account.CustomerNumber,
+		account.AccountType,
+		account.Balance,
 	)
 
-	defer file.Close()
-
-	writer := csv.NewWriter(file)
-	defer writer.Flush()
-
-	data := []string{
-		details.AccountNumber,
-		details.CustomerNumber,
-		details.AccountType,
-		fmt.Sprintf("%.2f", details.Balance),
+	if err != nil {
+		fmt.Println("Error Saving Account:", err)
+		return
 	}
 
-	writer.Write(data)
+	fmt.Println("Account Saved Successfully")
 }

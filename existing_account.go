@@ -1,9 +1,9 @@
 package main
 
 import (
-	"encoding/csv"
+	"database/sql"
 	"fmt"
-	"os"
+	"banking-system/database"
 )
 
 func createExistingCustomerAccount() {
@@ -13,34 +13,25 @@ func createExistingCustomerAccount() {
 	fmt.Print("Enter Customer Number: ")
 	fmt.Scanln(&customerNumber)
 
-	file, _ := os.Open("data/customers.csv")
-	defer file.Close()
+	var customerName string
+	err := database.DB.QueryRow(
+		"SELECT name FROM customers WHERE customer_number = ?",
+		customerNumber,
+	).Scan(&customerName)
 
-	reader := csv.NewReader(file)
-
-	records, _ := reader.ReadAll()
-
-	customerFound := false
-
-	for _, record := range records {
-
-		if record[0] == customerNumber {
-
-			customerFound = true
-
-			fmt.Println()
-			fmt.Println("Customer Found")
-			fmt.Println("Name :", record[1])
-
-			break
-		}
-	}
-
-	if !customerFound {
-
+	if err == sql.ErrNoRows {
 		fmt.Println("Customer Not Found")
 		return
 	}
+
+	if err != nil {
+		fmt.Println("Database Error:", err)
+		return
+	}
+
+	fmt.Println()
+	fmt.Println("Customer Found")
+	fmt.Println("Name :", customerName)
 
 	var account Account
 

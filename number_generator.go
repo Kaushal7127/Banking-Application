@@ -1,34 +1,33 @@
 package main
 
 import (
-	"encoding/csv"
+	"database/sql"
 	"fmt"
-	"os"
+	"banking-system/database"
 	"strconv"
 )
 
 func generateCustomerNumber() string {
 
-	file, err := os.Open("data/customers.csv")
+	var lastCustomerNumber string
+
+	err := database.DB.QueryRow(
+		`SELECT customer_number
+		 FROM customers
+		 ORDER BY customer_number DESC
+		 LIMIT 1`,
+	).Scan(&lastCustomerNumber)
+
+	if err == sql.ErrNoRows {
+		return "890001"
+	}
 
 	if err != nil {
+		fmt.Println("Error:", err)
 		return "890001"
 	}
 
-	defer file.Close()
-
-	reader := csv.NewReader(file)
-
-	records, _ := reader.ReadAll()
-
-	if len(records) == 0 {
-		return "890001"
-	}
-
-	lastCustomer := records[len(records)-1][0]
-
-	number, _ := strconv.Atoi(lastCustomer)
-
+	number, _ := strconv.Atoi(lastCustomerNumber)
 	number++
 
 	return fmt.Sprintf("%06d", number)
@@ -36,26 +35,25 @@ func generateCustomerNumber() string {
 
 func generateAccountNumber() string {
 
-	file, err := os.Open("data/accounts.csv")
+	var lastAccountNumber string
+
+	err := database.DB.QueryRow(
+		`SELECT account_number
+		 FROM accounts
+		 ORDER BY account_number DESC
+		 LIMIT 1`,
+	).Scan(&lastAccountNumber)
+
+	if err == sql.ErrNoRows {
+		return "23000000001"
+	}
 
 	if err != nil {
+		fmt.Println("Error:", err)
 		return "23000000001"
 	}
 
-	defer file.Close()
-
-	reader := csv.NewReader(file)
-
-	records, _ := reader.ReadAll()
-
-	if len(records) == 0 {
-		return "23000000001"
-	}
-
-	lastAccount := records[len(records)-1][0]
-
-	number, _ := strconv.Atoi(lastAccount)
-
+	number, _ := strconv.Atoi(lastAccountNumber)
 	number++
 
 	return strconv.Itoa(number)
