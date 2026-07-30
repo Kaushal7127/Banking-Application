@@ -1,27 +1,17 @@
 package main
 
-import "strings"
+import "regexp"
 
 func validPhone(phone string) bool {
 
-	if len(phone) != 10 {
-		return false
-	}
+	phoneRegex := regexp.MustCompile(`^[0-9]{10}$`)
 
-	for _, ch := range phone {
-		if ch < '0' || ch > '9' {
-			return false
-		}
-	}
-
-	return true
+	return phoneRegex.MatchString(phone)
 }
 
 func validEmail(email string) bool {
 
-	if strings.Contains(email, "@") && strings.Contains(email, ".") {
-		return true
-	}
+	emailRegex := regexp.MustCompile(`^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$`)
 
-	return false
+	return emailRegex.MatchString(email)
 }
