@@ -21,7 +21,7 @@ func creditMoney() {
 	fmt.Scanln(&amount)
 
 	err := database.DB.QueryRow(
-		"SELECT balance FROM accounts WHERE account_number = ?",
+		"SELECT balance FROM accounts WHERE account_number = $1",
 		accountNumber,
 	).Scan(&currentBalance)
 
@@ -38,7 +38,7 @@ func creditMoney() {
 	newBalance := currentBalance + amount
 
 	_, err = database.DB.Exec(
-		"UPDATE accounts SET balance = ? WHERE account_number = ?",
+		"UPDATE accounts SET balance = $1 WHERE account_number = $2",
 		newBalance,
 		accountNumber,
 	)
@@ -68,7 +68,7 @@ func debitMoney() {
 	fmt.Scanln(&amount)
 
 	err := database.DB.QueryRow(
-		"SELECT balance FROM accounts WHERE account_number = ?",
+		"SELECT balance FROM accounts WHERE account_number = $1",
 		accountNumber,
 	).Scan(&currentBalance)
 
@@ -91,7 +91,7 @@ func debitMoney() {
 	newBalance := currentBalance - amount
 
 	_, err = database.DB.Exec(
-		"UPDATE accounts SET balance = ? WHERE account_number = ?",
+		"UPDATE accounts SET balance = $1 WHERE account_number = $2",
 		newBalance,
 		accountNumber,
 	)
@@ -122,7 +122,7 @@ func checkBalance() {
 			account_type,
 			balance
 		FROM accounts
-		WHERE account_number = ?`,
+		WHERE account_number = $1`,
 		account.AccountNumber,
 	).Scan(
 		&account.AccountNumber,

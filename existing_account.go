@@ -15,7 +15,7 @@ func createExistingCustomerAccount() {
 
 	var customerName string
 	err := database.DB.QueryRow(
-		"SELECT name FROM customers WHERE customer_number = ?",
+		"SELECT name FROM customers WHERE customer_number = $1",
 		customerNumber,
 	).Scan(&customerName)
 

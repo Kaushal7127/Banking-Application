@@ -65,7 +65,7 @@ func saveAccount(account Account) {
 	query := `
 	INSERT INTO accounts
 	(account_number, customer_number, account_type, balance)
-	VALUES (?, ?, ?, ?)`
+	VALUES ($1, $2, $3, $4)`
 
 	_, err := database.DB.Exec(
 		query,

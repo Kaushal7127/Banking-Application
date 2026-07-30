@@ -51,7 +51,7 @@ func saveCustomer(customer Customer) {
 	query := `
 	INSERT INTO customers
 	(customer_number, name, age, email, phone_number)
-	VALUES (?, ?, ?, ?, ?)`
+	VALUES ($1, $2, $3, $4, $5)`
 
 	_, err := database.DB.Exec(
 		query,
@@ -81,13 +81,13 @@ func viewCustomer() {
 
 	query := `
 	SELECT
-	customer_number,
-	name,
-	age,
-	email,
-	phone_number
+		customer_number,
+		name,
+		age,
+		email,
+		phone_number
 	FROM customers
-	WHERE customer_number = ?`
+	WHERE customer_number = $1`
 
 	var customer Customer
 

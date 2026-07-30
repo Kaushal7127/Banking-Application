@@ -26,7 +26,7 @@ func viewCustomerAccounts() {
 			email,
 			phone_number
 		FROM customers
-		WHERE customer_number = ?`,
+		WHERE customer_number = $1`,
 		customer.CustomerNumber,
 	).Scan(
 		&customer.CustomerNumber,
@@ -64,7 +64,7 @@ func viewCustomerAccounts() {
 			account_type,
 			balance
 		FROM accounts
-		WHERE customer_number = ?`,
+		WHERE customer_number = $1`,
 		customer.CustomerNumber,
 	)
 
