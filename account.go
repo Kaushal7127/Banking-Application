@@ -1,65 +1,84 @@
 package main
 
 import (
-	"encoding/csv"
 	"fmt"
-	"math/rand"
-	"os"
+	"banking-system/database"
+	
 )
 
 type Account struct {
+	AccountNumber string
+	CustomerNumber string
+	AccountType   string
+	Balance        float64
+}
+
+/*type Account struct {
 	AccountNumber int
 	Name          string
 	Age           int
 	Email         string
 	PhoneNumber   string
 	Balance       float64
-}
+}*/
 
-func createAccount() Account {
+func createNewCustomerAccount() Account {
 
-	var details Account
+	// Create Customer
+	customer := createCustomer()
 
-	details.AccountNumber = rand.Intn(900000) + 100000
+	saveCustomer(customer)
 
-	fmt.Print("Enter Name: ")
-	fmt.Scanln(&details.Name)
+	fmt.Println()
+	fmt.Println("Customer Created Successfully!")
+	fmt.Println("Customer Number :", customer.CustomerNumber)
 
-	fmt.Print("Enter Age: ")
-	fmt.Scanln(&details.Age)
+	// Create Account
+	var account Account
 
-	fmt.Print("Enter Email: ")
-	fmt.Scanln(&details.Email)
+	account.CustomerNumber = customer.CustomerNumber
 
-	fmt.Print("Enter Phone Number: ")
-	fmt.Scanln(&details.PhoneNumber)
+	account.AccountNumber = generateAccountNumber()
 
-	details.Balance = 0
+	fmt.Println()
+	fmt.Println("Select Account Type")
+	fmt.Println("1. Savings")
+	fmt.Println("2. Current")
 
-	return details
-}
+	var choice int
+	fmt.Print("Enter Choice: ")
+	fmt.Scanln(&choice)
 
-func saveAccount(details Account) {
-
-	file, _ := os.OpenFile(
-		"data/accounts.csv",
-		os.O_CREATE|os.O_APPEND|os.O_WRONLY,
-		0644,
-	)
-
-	defer file.Close()
-
-	writer := csv.NewWriter(file)
-	defer writer.Flush()
-
-	data := []string{
-		fmt.Sprint(details.AccountNumber),
-		details.Name,
-		fmt.Sprint(details.Age),
-		details.Email,
-		details.PhoneNumber,
-		fmt.Sprint(details.Balance),
+	if choice == 1 {
+		account.AccountType = "Savings"
+	} else {
+		account.AccountType = "Current"
 	}
 
-	writer.Write(data)
+	account.Balance = 0
+
+	return account
+}
+
+func saveAccount(account Account) {
+
+	query := `
+	INSERT INTO accounts
+	(account_number, customer_number, account_type, balance)
+	VALUES ($1, $2, $3, $4)`
+
+	_, err := database.DB.Exec(
+		query,
+		account.AccountNumber,
+		account.CustomerNumber,
+		account.AccountType,
+		account.Balance,
+	)
+
+	if err != nil {
+		fmt.Println("Error Saving Account:", err)
+		return
+	}
+
+	fmt.Println("Account Saved Successfully")
 }
