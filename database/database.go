@@ -11,11 +11,11 @@ import (
 
 var DB *sql.DB
 
-func ConnectDatabase() {
+func ConnectDatabase() error {
 
 	err := godotenv.Load()
 	if err != nil {
-		panic("Error loading .env file")
+		return fmt.Errorf("failed to load .env file: %w", err)
 	}
 
 	host := os.Getenv("DB_HOST")
@@ -37,13 +37,30 @@ func ConnectDatabase() {
 
 	DB, err = sql.Open("pgx", connectionString)
 	if err != nil {
-		panic(err)
+		return fmt.Errorf("failed to open database connection: %w", err)
 	}
 
 	err = DB.Ping()
 	if err != nil {
-		panic(err)
+		return fmt.Errorf("failed to ping database: %w", err)
 	}
 
 	fmt.Println("PostgreSQL Connected Successfully")
+
+	return nil
+}
+
+func CloseDatabase() error {
+
+	if DB != nil {
+
+		err := DB.Close()
+		if err != nil {
+			return fmt.Errorf("failed to close database connection: %w", err)
+		}
+
+		fmt.Println("Database Connection Closed")
+	}
+
+	return nil
 }

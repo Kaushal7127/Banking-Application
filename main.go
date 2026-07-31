@@ -2,20 +2,54 @@ package main
 
 import (
 	"fmt"
+	"os"
+	"os/signal"
+	"syscall"
 
 	"banking-system/database"
 )
 
 func main() {
 
-	database.ConnectDatabase()
-	database.CreateTables()
+	if err := database.ConnectDatabase(); err != nil {
+		fmt.Println("Error:", err)
+		return
+	}
+
+	if err := database.CreateTables(); err != nil {
+		fmt.Println("Error:", err)
+		return
+	}
+
+	signalChannel := make(chan os.Signal, 1)
+
+	signal.Notify(
+		signalChannel,
+		os.Interrupt,
+		syscall.SIGTERM,
+	)
+
+	go func() {
+
+		<-signalChannel
+
+		fmt.Println()
+		fmt.Println("Shutdown Signal Received")
+
+		if err := database.CloseDatabase(); err != nil {
+			fmt.Println("Error:", err)
+		}
+
+		fmt.Println("Application Stopped")
+
+		os.Exit(0)
+
+	}()
 
 	var choice int
 
 	for {
 
-		
 		fmt.Println("==========================")
 		fmt.Println("1. New Customer + Account")
 		fmt.Println("2. Existing Customer + New Account")
@@ -66,6 +100,10 @@ func main() {
 			viewCustomerAccounts()
 
 		case 8:
+
+			if err := database.CloseDatabase(); err != nil {
+				fmt.Println("Error:", err)
+			}
 
 			fmt.Println("\nThank You!")
 			return

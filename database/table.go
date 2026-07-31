@@ -1,8 +1,8 @@
-package database
+/*package database
 
 import "fmt"
 
-func CreateTables() {
+func CreateTables() error {
 
 	customerTable := `
 	CREATE TABLE IF NOT EXISTS customers (
@@ -43,18 +43,20 @@ func CreateTables() {
 
 	_, err := DB.Exec(customerTable)
 	if err != nil {
-		panic(err)
+		return fmt.Errorf("failed to create customers table: %w", err)
 	}
 
 	_, err = DB.Exec(accountTable)
 	if err != nil {
-		panic(err)
+		return fmt.Errorf("failed to create accounts table: %w", err)
 	}
 
 	_, err = DB.Exec(transactionTable)
 	if err != nil {
-		panic(err)
+		return fmt.Errorf("failed to create transactions table: %w", err)
 	}
 
 	fmt.Println("Database Tables Created Successfully")
-}
+
+	return nil
+}*/
