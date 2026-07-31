@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"os"
+	"time"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/joho/godotenv"
@@ -40,10 +41,27 @@ func ConnectDatabase() error {
 		return fmt.Errorf("failed to open database connection: %w", err)
 	}
 
-	err = DB.Ping()
-	if err != nil {
-		return fmt.Errorf("failed to ping database: %w", err)
+	for i := 1; i <= 10; i++ {
+
+		err = DB.Ping()
+		if err == nil {
+			break
+		}
+
+		fmt.Printf(
+			"Waiting for PostgreSQL... Attempt %d/10\n",
+			i,
+		)
+
+		time.Sleep(3 * time.Second)
 	}
+
+	if err != nil {
+		return fmt.Errorf(
+			"failed to connect after multiple attempts: %w",
+			err,
+		)
+		}
 
 	fmt.Println("PostgreSQL Connected Successfully")
 

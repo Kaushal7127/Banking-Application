@@ -1,4 +1,4 @@
-/*package database
+package database
 
 import "fmt"
 
@@ -59,4 +59,4 @@ func CreateTables() error {
 	fmt.Println("Database Tables Created Successfully")
 
 	return nil
-}*/
+}

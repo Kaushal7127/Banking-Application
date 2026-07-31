@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"strconv"
+	
 
 	"banking-system/database"
 )
@@ -103,7 +104,6 @@ func viewCustomer() {
 	)
 
 	if err != nil {
-
 		fmt.Println("Customer Not Found")
 		return
 

@@ -16,10 +16,10 @@ func main() {
 		return
 	}
 
-	if err := database.CreateTables(); err != nil {
+	/*if err := database.CreateTables(); err != nil {
 		fmt.Println("Error:", err)
 		return
-	}
+	}*/
 
 	signalChannel := make(chan os.Signal, 1)
 
