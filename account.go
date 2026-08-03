@@ -2,27 +2,10 @@ package main
 
 import (
 	"fmt"
-	"banking-system/database"
-	
+	"banking-system/models"
+	"banking-system/repository"
 )
-
-type Account struct {
-	AccountNumber string
-	CustomerNumber string
-	AccountType   string
-	Balance        float64
-}
-
-/*type Account struct {
-	AccountNumber int
-	Name          string
-	Age           int
-	Email         string
-	PhoneNumber   string
-	Balance       float64
-}*/
-
-func createNewCustomerAccount() Account {
+func createNewCustomerAccount() models.Account {
 
 	// Create Customer
 	customer := createCustomer()
@@ -34,7 +17,7 @@ func createNewCustomerAccount() Account {
 	fmt.Println("Customer Number :", customer.CustomerNumber)
 
 	// Create Account
-	var account Account
+	var account models.Account
 
 	account.CustomerNumber = customer.CustomerNumber
 
@@ -60,20 +43,9 @@ func createNewCustomerAccount() Account {
 	return account
 }
 
-func saveAccount(account Account) {
+func saveAccount(account models.Account) {
 
-	query := `
-	INSERT INTO accounts
-	(account_number, customer_number, account_type, balance)
-	VALUES ($1, $2, $3, $4)`
-
-	_, err := database.DB.Exec(
-		query,
-		account.AccountNumber,
-		account.CustomerNumber,
-		account.AccountType,
-		account.Balance,
-	)
+	err := repository.SaveAccount(account)
 
 	if err != nil {
 		fmt.Println("Error Saving Account:", err)
@@ -81,4 +53,5 @@ func saveAccount(account Account) {
 	}
 
 	fmt.Println("Account Saved Successfully")
+
 }

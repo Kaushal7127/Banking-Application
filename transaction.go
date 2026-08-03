@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"banking-system/database"
+	"banking-system/models"
 )
 
 // Deposit money 
@@ -110,7 +111,7 @@ func debitMoney() {
 
 func checkBalance() {
 
-	var account Account
+	var account models.Account
 
 	fmt.Print("Enter Account Number: ")
 	fmt.Scanln(&account.AccountNumber)

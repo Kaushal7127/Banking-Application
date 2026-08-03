@@ -1,16 +1,16 @@
 package database
 
 import (
-	"database/sql"
 	"fmt"
 	"os"
 	"time"
 
+	"github.com/jmoiron/sqlx"
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/joho/godotenv"
 )
 
-var DB *sql.DB
+var DB *sqlx.DB
 
 func ConnectDatabase() error {
 
@@ -36,7 +36,7 @@ func ConnectDatabase() error {
 		sslMode,
 	)
 
-	DB, err = sql.Open("pgx", connectionString)
+	DB, err = sqlx.Open("pgx", connectionString)
 	if err != nil {
 		return fmt.Errorf("failed to open database connection: %w", err)
 	}

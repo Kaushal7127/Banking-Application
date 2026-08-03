@@ -3,7 +3,9 @@ package main
 import (
 	"database/sql"
 	"fmt"
-	"banking-system/database"
+	"banking-system/models"
+	"banking-system/repository"
+	
 )
 
 func createExistingCustomerAccount() {
@@ -13,11 +15,7 @@ func createExistingCustomerAccount() {
 	fmt.Print("Enter Customer Number: ")
 	fmt.Scanln(&customerNumber)
 
-	var customerName string
-	err := database.DB.QueryRow(
-		"SELECT name FROM customers WHERE customer_number = $1",
-		customerNumber,
-	).Scan(&customerName)
+	customerName, err := repository.GetCustomerName(customerNumber)
 
 	if err == sql.ErrNoRows {
 		fmt.Println("Customer Not Found")
@@ -33,7 +31,7 @@ func createExistingCustomerAccount() {
 	fmt.Println("Customer Found")
 	fmt.Println("Name :", customerName)
 
-	var account Account
+	var account models.Account
 
 	account.CustomerNumber = customerNumber
 	account.AccountNumber = generateAccountNumber()

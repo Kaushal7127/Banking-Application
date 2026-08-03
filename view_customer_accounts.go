@@ -5,12 +5,12 @@ import (
 	"fmt"
 
 	"banking-system/database"
-	
+	"banking-system/models"
 )
 
 func viewCustomerAccounts() {
 
-	var customer Customer
+	var customer models.Customer
 
 	fmt.Print("Enter Customer Number: ")
 	fmt.Scanln(&customer.CustomerNumber)
@@ -86,7 +86,7 @@ func viewCustomerAccounts() {
 
 		accountFound = true
 
-		var account Account
+		var account models.Account
 
 		err := rows.Scan(
 			&account.AccountNumber,

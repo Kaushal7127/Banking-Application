@@ -59,4 +59,4 @@ func CreateTables() error {
 	fmt.Println("Database Tables Created Successfully")
 
 	return nil
-}
+} 
