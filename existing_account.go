@@ -1,11 +1,11 @@
 package main
 
 import (
-	"database/sql"
-	"fmt"
 	"banking-system/models"
 	"banking-system/repository"
-	
+	"banking-system/utils"
+	"database/sql"
+	"fmt"
 )
 
 func createExistingCustomerAccount() {
@@ -34,7 +34,7 @@ func createExistingCustomerAccount() {
 	var account models.Account
 
 	account.CustomerNumber = customerNumber
-	account.AccountNumber = generateAccountNumber()
+	account.AccountNumber = utils.GenerateAccountNumber()
 
 	fmt.Println()
 	fmt.Println("Select Account Type")

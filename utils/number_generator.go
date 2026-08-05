@@ -1,13 +1,14 @@
-package main
+package utils
 
 import (
 	"database/sql"
 	"fmt"
-	"banking-system/database"
 	"strconv"
+
+	"banking-system/database"
 )
 
-func generateCustomerNumber() string {
+func GenerateCustomerNumber() string {
 
 	var lastCustomerNumber string
 
@@ -33,7 +34,7 @@ func generateCustomerNumber() string {
 	return fmt.Sprintf("%06d", number)
 }
 
-func generateAccountNumber() string {
+func GenerateAccountNumber() string {
 
 	var lastAccountNumber string
 

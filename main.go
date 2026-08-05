@@ -5,8 +5,9 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
-
+	"net/http"
 	"banking-system/database"
+	"banking-system/handlers"
 )
 
 func main() {
@@ -46,7 +47,7 @@ func main() {
 
 	}()
 
-	var choice int
+	/*var choice int
 
 	for {
 
@@ -113,5 +114,47 @@ func main() {
 			fmt.Println("Invalid Choice")
 
 		}
+	}*/
+	mux := http.NewServeMux()
+
+	mux.HandleFunc(
+    	"POST /customers",
+    	handlers.CreateCustomerHandler,
+	)
+
+	mux.HandleFunc(
+		"GET /customers/{customerNumber}",
+		handlers.GetCustomerHandler,
+	)
+
+	mux.HandleFunc(
+		"POST /accounts",
+		handlers.CreateAccountHandler,
+	)
+
+	mux.HandleFunc(
+		"GET /accounts/{accountNumber}",
+		handlers.GetAccountHandler,
+	)
+
+	mux.HandleFunc(
+		"POST /accounts/deposit",
+		handlers.DepositHandler,
+	)
+
+	mux.HandleFunc(
+		"POST /accounts/withdraw",
+		handlers.WithdrawHandler,
+)
+
+	fmt.Println("Server Running On :8081")
+
+	err := http.ListenAndServe(
+	    ":8081",
+	    mux,
+	)
+
+	if err != nil {
+	    fmt.Println("Error:", err)
 	}
 }

@@ -37,6 +37,10 @@ func ConnectDatabase() error {
 	)
 
 	DB, err = sqlx.Open("pgx", connectionString)
+	fmt.Println("Host:", host)
+	fmt.Println("Port:", port)
+	fmt.Println("Database:", dbName)
+	fmt.Println("User:", user)
 	if err != nil {
 		return fmt.Errorf("failed to open database connection: %w", err)
 	}

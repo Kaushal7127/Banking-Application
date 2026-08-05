@@ -40,3 +40,46 @@ func GetCustomerName(customerNumber string) (string, error) {
 
 	return customerName, err
 }
+
+func GetAccount(
+	accountNumber string,
+) (models.Account, error) {
+
+	query := `
+	SELECT
+		account_number,
+		customer_number,
+		account_type,
+		balance
+	FROM accounts
+	WHERE account_number = $1`
+
+	var account models.Account
+
+	err := database.DB.Get(
+		&account,
+		query,
+		accountNumber,
+	)
+
+	return account, err
+}
+
+func UpdateBalance(
+	accountNumber string,
+	balance float64,
+) error {
+
+	query := `
+	UPDATE accounts
+	SET balance = $1
+	WHERE account_number = $2`
+
+	_, err := database.DB.Exec(
+		query,
+		balance,
+		accountNumber,
+	)
+
+	return err
+}

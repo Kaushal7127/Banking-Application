@@ -1,17 +1,18 @@
 package main
 
 import (
-	"fmt"
-	"strconv"
 	"banking-system/models"
 	"banking-system/repository"
+	"banking-system/utils"
+	"fmt"
+	"strconv"
 )
 
 func createCustomer() models.Customer {
 
 	var customer models.Customer
 
-	customer.CustomerNumber = generateCustomerNumber()
+	customer.CustomerNumber = utils.GenerateCustomerNumber()
 
 	fmt.Print("Enter Name: ")
 	fmt.Scanln(&customer.Name)
